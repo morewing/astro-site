@@ -175,6 +175,32 @@ export default function Counter() {
 }
 ```
 
+### UnoCSS 深色模式联动
+
+UnoCSS 的 `dark:` 变体已改为匹配 `html[data-theme="dark"]`，而不是系统偏好，所以下面这块 `dark:` 配色会跟着顶栏的主题按钮同步切换——点右上角图标试试。
+
+<div class="my-6 rounded-lg border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-900">
+	<p class="m-0 text-slate-800 dark:text-slate-100">这段文字用 <code>text-slate-800 dark:text-slate-100</code>，背景用 <code>bg-slate-50 dark:bg-slate-900</code>。</p>
+	<p class="mt-3 mb-0 flex flex-wrap gap-2">
+		<span class="rounded bg-emerald-500 px-2 py-1 text-xs text-white dark:bg-emerald-400 dark:text-emerald-950">success</span>
+		<span class="rounded bg-amber-500 px-2 py-1 text-xs text-white dark:bg-amber-300 dark:text-amber-950">warning</span>
+		<span class="rounded bg-rose-500 px-2 py-1 text-xs text-white dark:bg-rose-400 dark:text-rose-950">danger</span>
+	</p>
+</div>
+
+配置位置在 `uno.config.ts`：
+
+```ts
+presetWind4({
+  dark: {
+    dark: '[data-theme="dark"]',
+    light: '[data-theme="light"]',
+  },
+})
+```
+
+Starlight 在首屏内联脚本里就会把 `data-theme` 写进 `<html>`（`auto` 时解析成实际明暗），因此这里不会出现"先按系统偏好渲染、再被覆盖"的闪烁。
+
 ### ThemeSelect（覆盖的模板组件）
 
 主题切换器不是新增组件，而是**覆盖** Starlight 的内置组件：
