@@ -77,7 +77,23 @@ server: { host: '0.0.0.0', port: 35000 }
 
 便于局域网 / 云主机直接访问预览。
 
-### 6. 文档内容
+### 6. UnoCSS 深色模式联动
+
+`presetWind4` 的默认 `dark:` 变体跟随系统 `prefers-color-scheme`，与站内的主题轮替按钮脱钩。已改为匹配 Starlight 写在 `<html>` 上的 `data-theme`：
+
+```ts
+presetWind4({
+  preflights: { reset: false },
+  dark: {
+    dark: '[data-theme="dark"]',
+    light: '[data-theme="light"]',
+  },
+})
+```
+
+效果：点击顶栏主题按钮后，组件里的 `dark:` / `light:` 工具类立即切换，无需刷新；Starlight 在首屏内联脚本中就已确定 `data-theme`（`auto` 时解析为实际明暗），因此不会出现先按系统偏好渲染的闪烁。`/components-showcase/` 的「UnoCSS 深色模式联动」小节可直接验证。
+
+### 7. 文档内容
 
 除模板自带示例外，新增两页验证与说明文档：
 

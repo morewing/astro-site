@@ -8,6 +8,12 @@ export default defineConfig({
       preflights: {
         reset: false,
       },
+      // 深色模式跟随 Starlight 的主题状态（html[data-theme]），而不是系统 prefers-color-scheme，
+      // 这样顶栏的主题轮替按钮切换后 dark: / light: 工具类会立刻生效
+      dark: {
+        dark: '[data-theme="dark"]',
+        light: '[data-theme="light"]',
+      },
     }),
   ],
 })
