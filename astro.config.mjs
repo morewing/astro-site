@@ -6,6 +6,10 @@ import UnoCSS from 'unocss/astro';
 
 // https://astro.build/config
 export default defineConfig({
+	server: {
+		host: '0.0.0.0',
+		port: 35000,
+	},
 	integrations: [
 		starlight({
 			title: 'My Docs',
