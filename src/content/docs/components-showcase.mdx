@@ -1,0 +1,198 @@
+---
+title: 组件与扩展组件
+description: Markdown 能力、Starlight 内置组件，以及本站自定义扩展组件的用法演示。
+---
+
+import { Aside, Badge, Card, CardGrid, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from '@astrojs/starlight/components';
+import Counter from '../../components/Counter.tsx';
+
+本页集中演示三类内容：**Markdown 原生能力**、**Starlight 内置组件**、**本站自定义的扩展组件**。所有示例都是真实渲染结果，可直接复制用法到其他页面。
+
+## 一、Markdown 原生能力
+
+### 文字与列表
+
+普通段落、**加粗**、*斜体*、`行内代码`、[链接](https://starlight.astro.build/)，以及中英混排：Astro 的 `pnpm dev` 会在 `0.0.0.0:35000` 启动服务。
+
+- 无序列表项
+- 带行内代码的项 `src/components/Counter.tsx`
+  - 二级缩进
+  - 另一个二级项
+
+1. 有序步骤一
+2. 有序步骤二
+3. 有序步骤三
+
+### 表格
+
+| 能力 | 位置 | 是否自定义 |
+| :--- | :--- | :--- |
+| 主题切换 | 顶栏右侧 | 是（覆盖 `ThemeSelect`） |
+| 搜索 | 顶栏中部 | 否 |
+| 代码高亮 | 正文 | 否（Expressive Code） |
+
+### 引用与代码块
+
+> 引用块示例：站点语言为简体中文，且未启用多语言路由。
+> 第二行继续引用，保持中英混排 `locale: 'zh-CN'`。
+
+```ts
+// 代码块示例：主题轮替的核心逻辑
+const order = ['auto', 'light', 'dark'] as const;
+export function nextTheme(current: (typeof order)[number]) {
+	return order[(order.indexOf(current) + 1) % order.length];
+}
+```
+
+## 二、Starlight 内置组件
+
+### Aside 提示框
+
+<Aside type="note">默认的补充说明样式，用于普通提醒。</Aside>
+
+<Aside type="tip">提示样式，适合放小技巧：`pnpm astro dev --background` 可在后台运行开发服务器。</Aside>
+
+<Aside type="caution">注意样式，适合放风险提示或前置条件。</Aside>
+
+<Aside type="danger">危险样式，用于强调不可逆操作，例如删除 `dist/` 后再构建。</Aside>
+
+### Badge 徽标
+
+<Badge text="Astro 7" variant="default" /> <Badge text="Starlight 0.43" variant="success" /> <Badge text="preact" variant="note" /> <Badge text="unocss" variant="danger" /> <Badge text="pnpm" variant="tip" />
+
+### CardGrid 卡片
+
+<CardGrid stagger>
+	<Card title="Astro" icon="rocket">
+		静态站点构建框架，负责路由、内容集合与构建产物。
+	</Card>
+	<Card title="Starlight" icon="open-book">
+		文档主题，提供侧边栏、搜索、目录与翻页。
+	</Card>
+	<Card title="Preact" icon="puzzle">
+		轻量交互层，通过 `@astrojs/preact` 集成，按需水合。
+	</Card>
+</CardGrid>
+
+### LinkCard 与 LinkButton
+
+<LinkCard
+	title="极端排版测试"
+	description="超长中英混排、超长 URL、宽表格与长代码行的渲染检查页。"
+	href="/typography-stress-test/"
+/>
+
+<LinkButton href="/guides/example/" icon="right-arrow">查看示例指南</LinkButton>
+
+### Tabs 分页标签
+
+<Tabs>
+	<TabItem label="pnpm">
+		```bash
+		pnpm install
+		pnpm dev
+		```
+	</TabItem>
+	<TabItem label="npm">
+		```bash
+		npm install
+		npm run dev
+		```
+	</TabItem>
+	<TabItem label="说明">
+		仓库只保留 `pnpm-lock.yaml` 的本地版本，其余平台安装时会重新解析依赖树。
+	</TabItem>
+</Tabs>
+
+### Steps 步骤
+
+<Steps>
+
+1. 安装依赖
+
+   ```bash
+   pnpm install
+   ```
+
+2. 启动开发服务器
+
+   ```bash
+   pnpm dev
+   ```
+
+3. 打开浏览器访问 `http://localhost:35000/`
+
+</Steps>
+
+### FileTree 目录树
+
+<FileTree>
+
+- src
+  - components
+    - Counter.tsx
+    - ThemeSelect.astro
+  - content
+    - docs
+      - index.mdx
+      - components-showcase.mdx
+      - typography-stress-test.md
+  - styles
+    - custom.css
+- astro.config.mjs
+- uno.config.ts
+
+</FileTree>
+
+### Icon 图标
+
+<Icon name="star" label="星标" /> <Icon name="rocket" label="火箭" /> <Icon name="open-book" label="文档" /> <Icon name="setting" label="设置" /> <Icon name="moon" label="月亮" /> <Icon name="sun" label="太阳" />
+
+## 三、自定义扩展组件
+
+### Counter（Preact 组件）
+
+下面这个组件来自 `src/components/Counter.tsx`，通过 `@astrojs/preact` 渲染并用 `client:load` 水合；样式全部由 UnoCSS 的 `presetWind4` 提供（`bg-blue-600`、`rounded-md`、`hover:bg-blue-700`、`active:scale-95` 等）。
+
+<Counter client:load />
+
+也可以只在水合时按需加载，例如 `client:visible`——组件进入视口后才加载 JS。
+
+<Counter client:visible />
+
+组件源码关键片段：
+
+```tsx
+import { useState } from 'preact/hooks';
+
+export default function Counter() {
+	const [count, setCount] = useState(0);
+	return (
+		<button class="rounded-md bg-blue-600 px-3 py-1.5 text-sm text-white" onClick={() => setCount(count + 1)}>
+			点击次数 {count}
+		</button>
+	);
+}
+```
+
+### ThemeSelect（覆盖的模板组件）
+
+主题切换器不是新增组件，而是**覆盖** Starlight 的内置组件：
+
+```js
+// astro.config.mjs
+starlight({
+	components: {
+		ThemeSelect: './src/components/ThemeSelect.astro',
+	},
+});
+```
+
+覆盖后的行为：顶栏右侧一个纯图标按钮，点击按「跟随系统 → 浅色 → 深色 → 跟随系统」轮替，图标分别为笔记本 / 太阳 / 月亮，状态写入 `localStorage['starlight-theme']`，并同步 `document.documentElement.dataset.theme`。它同时作用于顶部导航与窄屏侧边栏的菜单底部，位置不在本页正文里，可直接看**页面右上角**。
+
+## 四、覆盖机制说明
+
+- Starlight 允许通过 `components` 字段替换任意内置组件（`ThemeSelect`、`Header`、`Footer`、`Sidebar` 等）。
+- 覆盖组件仍可使用 `Astro.locals.t()` 拿到当前语言的 UI 文案，因此站点切换语言后不必重写。
+- 自定义样式统一放在 `src/styles/custom.css`，并已通过 `customCss` 接入；它不受 `@layer starlight.*` 影响，必要时可直接覆盖主题样式。
+- 交互组件（如 Preact）默认只在服务端渲染 HTML，必须显式写 `client:load` / `client:visible` / `client:idle` 才会加载客户端 JS。
