@@ -1,0 +1,149 @@
+---
+/**
+ * 覆盖 Starlight 默认的 `ThemeSelect` 组件。
+ * 改为单个图标按钮，点击后按「跟随系统 → 浅色 → 深色」轮替切换。
+ */
+const labels = {
+	zh: { auto: '跟随系统', light: '浅色', dark: '深色' },
+} as const;
+const l = labels.zh;
+---
+
+<starlight-theme-toggle data-mode="auto">
+	<button
+		type="button"
+		class="theme-toggle"
+		aria-label={`切换主题（当前：${l.auto}）`}
+		title={`切换主题（当前：${l.auto}）`}
+	>
+		<svg class="icon" data-icon="auto" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"></path>
+		</svg>
+		<svg class="icon" data-icon="light" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"></path>
+		</svg>
+		<svg class="icon" data-icon="dark" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+			<path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"></path>
+		</svg>
+	</button>
+</starlight-theme-toggle>
+
+{/* 内联执行，避免刷新时图标闪烁 */}
+<script
+	is:inline
+	set:html={`(() => {
+		const stored = typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const mode = stored === 'light' || stored === 'dark' ? stored : 'auto';
+		const root = document.querySelector('starlight-theme-toggle');
+		if (root) root.dataset.mode = mode;
+	})();`}
+></script>
+
+<style>
+	@layer starlight.components {
+		starlight-theme-toggle {
+			display: inline-flex;
+			align-items: center;
+		}
+
+		.theme-toggle {
+			display: grid;
+			place-items: center;
+			width: 2rem;
+			height: 2rem;
+			padding: 0;
+			border: 1px solid transparent;
+			border-radius: 50%;
+			background: transparent;
+			color: var(--sl-color-text);
+			cursor: pointer;
+			transition:
+				background-color 0.15s ease,
+				color 0.15s ease,
+				transform 0.15s ease;
+		}
+
+		.theme-toggle:hover {
+			background-color: var(--sl-color-gray-6);
+			color: var(--sl-color-white);
+		}
+
+		.theme-toggle:active {
+			transform: scale(0.94);
+		}
+
+		.theme-toggle:focus-visible {
+			outline: 2px solid var(--sl-color-accent);
+			outline-offset: 2px;
+		}
+
+		.theme-toggle .icon {
+			width: 1.15rem;
+			height: 1.15rem;
+			grid-area: 1 / 1;
+			transition: opacity 0.15s ease;
+		}
+
+		starlight-theme-toggle[data-mode='auto'] [data-icon='light'],
+		starlight-theme-toggle[data-mode='auto'] [data-icon='dark'],
+		starlight-theme-toggle[data-mode='light'] [data-icon='auto'],
+		starlight-theme-toggle[data-mode='light'] [data-icon='dark'],
+		starlight-theme-toggle[data-mode='dark'] [data-icon='auto'],
+		starlight-theme-toggle[data-mode='dark'] [data-icon='light'] {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	type Theme = 'auto' | 'light' | 'dark';
+
+	const storageKey = 'starlight-theme';
+	const labels: Record<Theme, string> = { auto: '跟随系统', light: '浅色', dark: '深色' };
+	/** 轮替顺序：跟随系统 → 浅色 → 深色 → 跟随系统 */
+	const order: Theme[] = ['auto', 'light', 'dark'];
+
+	const parseTheme = (theme: unknown): Theme =>
+		theme === 'auto' || theme === 'dark' || theme === 'light' ? theme : 'auto';
+
+	const loadTheme = (): Theme =>
+		parseTheme(typeof localStorage !== 'undefined' && localStorage.getItem(storageKey));
+
+	const getPreferredColorScheme = () =>
+		matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+
+	function applyTheme(theme: Theme): void {
+		document.documentElement.dataset.theme =
+			theme === 'auto' ? getPreferredColorScheme() : theme;
+		if (typeof localStorage !== 'undefined') {
+			localStorage.setItem(storageKey, theme === 'light' || theme === 'dark' ? theme : '');
+		}
+		document.querySelectorAll<HTMLElement>('starlight-theme-toggle').forEach((toggle) => {
+			toggle.dataset.mode = theme;
+			const button = toggle.querySelector('button');
+			if (button) {
+				const text = `切换主题（当前：${labels[theme]}）`;
+				button.setAttribute('aria-label', text);
+				button.setAttribute('title', text);
+			}
+		});
+	}
+
+	matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+		if (loadTheme() === 'auto') applyTheme('auto');
+	});
+
+	class StarlightThemeToggle extends HTMLElement {
+		constructor() {
+			super();
+			applyTheme(loadTheme());
+			this.querySelector('button')?.addEventListener('click', () => {
+				const current = loadTheme();
+				const next = order[(order.indexOf(current) + 1) % order.length]!;
+				applyTheme(next);
+			});
+		}
+	}
+
+	customElements.define('starlight-theme-toggle', StarlightThemeToggle);
+</script>
