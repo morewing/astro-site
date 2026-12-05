@@ -1,0 +1,24 @@
+{
+  "name": "astro-site",
+  "type": "module",
+  "version": "0.0.1",
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.6",
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.3.6",
+    "preact": "^11.2.0",
+    "sharp": "^0.35.3"
+  },
+  "devDependencies": {
+    "@unocss/astro": "^66.13.0",
+    "unocss": "^66.13.0"
+  }
+}
