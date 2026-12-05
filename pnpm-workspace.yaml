@@ -1,0 +1,4 @@
+# pnpm-workspace.yaml
+overrides:
+  satteri: 0.11.7
+  '@bruits/satteri-android-arm64': 0.11.7
